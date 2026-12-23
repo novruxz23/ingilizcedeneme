@@ -1,0 +1,10 @@
+{
+  "appId": "com.wordcard.na",
+  "appName": "WordCard",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#fbfaff"
+  }
+}

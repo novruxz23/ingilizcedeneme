@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#fbfaff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="WordCard">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236a42f4'/%3E%3Cstop offset='100%25' stop-color='%23ff3b7d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='32' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='44' fill='white'%3EN%E2%99%A5A%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22WordCard%20%E2%80%94%20N%E2%99%A5A%22%2C%22short_name%22%3A%22WordCard%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22fullscreen%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23fbfaff%22%2C%22theme_color%22%3A%22%23fbfaff%22%7D">
+  <title>WordCard — İngiliscə Kart Öyrənmə</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #fbfaff;
+      --purple-main: #6a42f4;
+      --purple-deep: #5b2fd1;
+      --purple-soft: #b69ef9;
+      --purple-circle: rgba(203, 188, 252, 0.32);
+      --shadow-neumorph: 0 18px 42px -12px rgba(106, 66, 244, 0.22), 0 6px 16px -6px rgba(106, 66, 244, 0.12);
+      --shadow-neumorph-hover: 0 24px 50px -12px rgba(106, 66, 244, 0.32), 0 8px 20px -6px rgba(106, 66, 244, 0.18);
+      --red-glow: 0.72;
+      --green-glow: 0.72;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-base);
+      color: #2d1b69;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    @keyframes ambientFloatA {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, 22px, 0) scale(1.06); }
+    }
+
+    @keyframes ambientFloatB {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-20px, -16px, 0) scale(1.05); }
+    }
+
+    @keyframes itemSlideIn {
+      from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.97); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @keyframes countPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.38); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.94); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .count-pop {
+      display: inline-block;
+      animation: countPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .preview-item-anim {
+      animation: itemSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Ambient corner circles matching the mockups */
+    .bg-circle-tl {
+      position: fixed;
+      top: -120px;
+      left: -130px;
+      width: 380px;
+      height: 380px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 60% 60%, rgba(196, 181, 253, 0.38), rgba(216, 204, 255, 0.12) 70%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+      animation: ambientFloatA 12s ease-in-out infinite;
+    }
+
+    .bg-circle-br {
+      position: fixed;
+      bottom: -140px;
+      right: -130px;
+      width: 420px;
+      height: 420px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 40% 40%, rgba(196, 181, 253, 0.38), rgba(216, 204, 255, 0.12) 70%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+      animation: ambientFloatB 14s ease-in-out infinite;
+    }
+
+    .bg-wash-right {
+      position: fixed;
+      top: 10%;
+      right: -120px;
+      width: 340px;
+      height: 520px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(226, 212, 255, 0.45), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+      animation: ambientFloatA 16s ease-in-out infinite reverse;
+    }
+
+    /* Dual red/green edge glows for Study screen (matching 22788.png) */
+    .study-glow-left,
+    .study-glow-right {
+      position: fixed;
+      top: -12%;
+      bottom: -12%;
+      width: 56vw;
+      max-width: 540px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      will-change: opacity, transform;
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .study-glow-left {
+      left: -18vw;
+      background: radial-gradient(ellipse at left center, rgba(255, 28, 79, var(--red-glow)) 0%, rgba(255, 92, 138, 0.36) 42%, transparent 74%);
+    }
+
+    .study-glow-right {
+      right: -18vw;
+      background: radial-gradient(ellipse at right center, rgba(24, 232, 108, var(--green-glow)) 0%, rgba(76, 240, 146, 0.34) 42%, transparent 74%);
+    }
+
+    body.mode-study .study-glow-left,
+    body.mode-study .study-glow-right {
+      opacity: 1;
+    }
+
+    /* Screen transitions */
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 18px, 0) scale(0.965);
+      transition: opacity 0.44s cubic-bezier(0.16, 1, 0.3, 1), transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Subtle staggered entrance for home buttons */
+    .screen.active .home-squircle:nth-child(1) {
+      animation: itemSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+    }
+    .screen.active .home-squircle:nth-child(2) {
+      animation: itemSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+    }
+
+    /* Neumorphic / soft-elevated buttons (22669.png & 22670.png) */
+    .soft-btn {
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow-neumorph);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      transition: transform 0.32s cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease;
+      will-change: transform, box-shadow;
+      cursor: pointer;
+    }
+
+    .soft-btn:hover {
+      transform: translate3d(0, -4px, 0) scale(1.02);
+      box-shadow: var(--shadow-neumorph-hover);
+      background: #ffffff;
+    }
+
+    .soft-btn:active {
+      transform: translate3d(0, 1px, 0) scale(0.94);
+      transition-duration: 0.12s;
+    }
+
+    .home-squircle {
+      width: clamp(122px, 34vw, 158px);
+      height: clamp(122px, 34vw, 158px);
+      border-radius: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: linear-gradient(145deg, #ffffff 0%, #f5f1ff 100%);
+    }
+
+    .upload-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 38px;
+      border-radius: 9999px;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--purple-main);
+    }
+
+    /* Preview dashed container (22670.png) */
+    .preview-box {
+      width: 100%;
+      max-width: 440px;
+      height: min(56vh, 460px);
+      border-radius: 38px;
+      border: 2.5px dashed rgba(145, 118, 255, 0.55);
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .preview-box.drag-over {
+      border-color: var(--purple-main);
+      background: rgba(235, 227, 255, 0.65);
+      transform: scale(1.015);
+    }
+
+    /* Glassmorphic Flashcard (22788.png) */
+    .card-stage {
+      position: relative;
+      width: min(86vw, 350px);
+      height: min(58vh, 460px);
+      perspective: 1200px;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 34px;
+      transform-style: preserve-3d;
+      cursor: grab;
+      touch-action: none;
+      will-change: transform;
+    }
+
+    .flashcard.dragging {
+      cursor: grabbing;
+      transition: none !important;
+    }
+
+    .flashcard.animating {
+      transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .flashcard.spring-back {
+      transition: transform 0.52s cubic-bezier(0.34, 1.42, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 36px;
+      background: linear-gradient(155deg, #ffffff 0%, #f9f6ff 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 26px 60px -16px rgba(106, 66, 244, 0.28), 0 10px 26px -12px rgba(45, 27, 105, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px;
+      text-align: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform, box-shadow;
+      transition: transform 0.64s cubic-bezier(0.22, 1.08, 0.36, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+    }
+
+    .card-front {
+      transform: rotateY(0deg);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #f3fff8 0%, #e4fdf0 55%, #ffffff 100%);
+      border-color: rgba(28, 224, 118, 0.55);
+    }
+
+    .card-back .card-text-main {
+      color: #0b7a3e;
+    }
+
+    .flashcard.flipped .card-front,
+    .flying-card.flipped .card-front {
+      transform: rotateY(180deg) scale(1.02);
+    }
+
+    .flashcard.flipped .card-back,
+    .flying-card.flipped .card-back {
+      transform: rotateY(360deg) scale(1);
+      border-color: rgba(22, 222, 114, 0.85);
+      box-shadow:
+        0 0 0 1px rgba(24, 232, 108, 0.35),
+        0 0 42px rgba(24, 232, 108, 0.55),
+        0 0 88px rgba(24, 232, 108, 0.32),
+        0 24px 54px -14px rgba(15, 160, 80, 0.38);
+    }
+
+    @keyframes flipGreenPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 1px rgba(24, 232, 108, 0.35),
+          0 0 38px rgba(24, 232, 108, 0.52),
+          0 0 82px rgba(24, 232, 108, 0.28),
+          0 24px 54px -14px rgba(15, 160, 80, 0.34);
+      }
+      50% {
+        box-shadow:
+          0 0 0 2px rgba(24, 232, 108, 0.5),
+          0 0 54px rgba(24, 232, 108, 0.72),
+          0 0 112px rgba(24, 232, 108, 0.42),
+          0 28px 62px -12px rgba(15, 160, 80, 0.45);
+      }
+    }
+
+    .flashcard.flipped .card-back,
+    .flying-card.flipped .card-back {
+      animation: flipGreenPulse 2.4s ease-in-out infinite;
+    }
+
+    /* Make the stacked card behind completely blank frosted with zero bleed */
+    .card-ghost {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.85), rgba(245, 240, 255, 0.75)) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+      box-shadow: 0 16px 36px -18px rgba(106, 66, 244, 0.22) !important;
+    }
+
+    .card-text-main {
+      color: var(--purple-deep);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .card-stamp {
+      position: absolute;
+      top: 22px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+
+    .card-stamp-know {
+      right: 20px;
+      background: rgba(24, 210, 102, 0.18);
+      color: #0f8a43;
+      border: 1.5px solid rgba(24, 210, 102, 0.55);
+    }
+
+    .card-stamp-dont {
+      left: 20px;
+      background: rgba(255, 36, 84, 0.16);
+      color: #c9184a;
+      border: 1.5px solid rgba(255, 36, 84, 0.5);
+    }
+
+    /* Ghost card peeking behind */
+    .card-ghost {
+      position: absolute;
+      inset: 0;
+      border-radius: 34px;
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 18px 42px -18px rgba(106, 66, 244, 0.2);
+      transform: translate3d(0, 14px, 0) scale(0.925);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px;
+      text-align: center;
+      will-change: transform, opacity;
+      transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.38s ease;
+    }
+
+    .card-ghost.dragging-sync {
+      transition: none !important;
+    }
+
+    .flying-card {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      border-radius: 36px;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease-out;
+    }
+
+    .flying-card .card-face {
+      transition: none !important;
+    }
+
+    @keyframes cardPromote {
+      0% {
+        transform: translate3d(0, 18px, 0) scale(0.91);
+        opacity: 0.92;
+      }
+      100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .flashcard.promoting {
+      animation: cardPromote 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Scrollbar styling inside preview */
+    .preview-scroll {
+      user-select: text;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(124, 92, 255, 0.35) transparent;
+    }
+
+    .preview-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .preview-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(124, 92, 255, 0.32);
+      border-radius: 9999px;
+    }
+
+    /* Floating top icon button */
+    .top-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 20px -8px rgba(106, 66, 244, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      color: var(--purple-main);
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .top-icon-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .top-icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Action circle buttons beneath card */
+    .action-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      cursor: pointer;
+      will-change: transform;
+      transition: transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1), box-shadow 0.25s ease, background 0.22s ease;
+    }
+
+    .action-btn:hover {
+      transform: translate3d(0, -3px, 0) scale(1.08);
+      background: #ffffff;
+    }
+
+    .action-btn:active {
+      transform: scale(0.9);
+      transition-duration: 0.1s;
+    }
+
+    .action-btn-no {
+      color: #f42856;
+      box-shadow: 0 12px 26px -10px rgba(244, 40, 86, 0.35);
+    }
+
+    .action-btn-flip {
+      width: 48px;
+      height: 48px;
+      color: var(--purple-main);
+      box-shadow: 0 10px 22px -10px rgba(106, 66, 244, 0.3);
+    }
+
+    .action-btn-yes {
+      color: #12b857;
+      box-shadow: 0 12px 26px -10px rgba(18, 184, 87, 0.35);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(45, 27, 105, 0.92);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 60;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  
+    /* ==================== SPLASH INTRO: MODERN MINIMAL N ♥ A ==================== */
+    #splashIntro {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #fcfaff;
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.7s;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    #splashIntro.hide {
+      opacity: 0;
+      transform: scale(1.03);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-glow {
+      position: absolute;
+      width: min(76vw, 340px);
+      height: min(76vw, 340px);
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 77, 136, 0.18) 0%, rgba(124, 92, 255, 0.14) 48%, transparent 72%);
+      animation: minimalAura 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes minimalAura {
+      0%, 100% { transform: scale(0.92); opacity: 0.75; }
+      50% { transform: scale(1.16); opacity: 1; }
+    }
+
+    .splash-ring {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 9999px;
+      border: 1px solid rgba(124, 92, 255, 0.22);
+      pointer-events: none;
+      animation: minimalRipple 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    @keyframes minimalRipple {
+      0% { transform: scale(0.75); opacity: 0.7; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    .splash-monogram {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 4.5vw, 22px);
+      font-size: clamp(3.4rem, 13vw, 4.8rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .splash-letter {
+      color: #2d1b69;
+      display: inline-block;
+    }
+
+    .splash-letter-n {
+      animation: minimalRevealL 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+    }
+
+    .splash-letter-a {
+      animation: minimalRevealR 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+    }
+
+    @keyframes minimalRevealL {
+      0% { opacity: 0; transform: translate3d(-20px, 0, 0); filter: blur(6px); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+    }
+
+    @keyframes minimalRevealR {
+      0% { opacity: 0; transform: translate3d(20px, 0, 0); filter: blur(6px); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+    }
+
+    .splash-heart-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(44px, 12vw, 62px);
+      height: clamp(44px, 12vw, 62px);
+      filter: drop-shadow(0 8px 22px rgba(255, 59, 125, 0.38));
+      animation: minimalHeartIn 0.75s cubic-bezier(0.16, 1.35, 0.36, 1) both,
+                 minimalHeartBeat 1.5s ease-in-out 0.75s infinite;
+    }
+
+    @keyframes minimalHeartIn {
+      0% { opacity: 0; transform: scale(0.4); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes minimalHeartBeat {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.16); }
+      32% { transform: scale(0.98); }
+      46% { transform: scale(1.1); }
+      68% { transform: scale(1); }
+    }
+
+    .splash-progress-track {
+      position: relative;
+      z-index: 4;
+      width: 84px;
+      height: 3px;
+      margin-top: 28px;
+      border-radius: 9999px;
+      background: rgba(106, 66, 244, 0.1);
+      overflow: hidden;
+    }
+
+    .splash-progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #6a42f4 0%, #ff4d88 100%);
+      transform-origin: left center;
+      animation: splashProgress 3.6s linear forwards;
+    }
+
+    @keyframes splashProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .minimal-dot {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 2;
+      animation: dotFloat var(--dur, 3.2s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes dotFloat {
+      0%, 100% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.7); }
+      50% { opacity: 0.55; transform: translate3d(0, -14px, 0) scale(1); }
+    }
+
+    /* ==================== CHALLENGE TIMER BAR ==================== */
+    .timer-track {
+      width: min(86vw, 350px);
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      overflow: hidden;
+      box-shadow: 0 4px 12px -4px rgba(106, 66, 244, 0.16);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #6a42f4 0%, #20d878 100%);
+      transform-origin: left center;
+      transition: transform 0.1s linear, background 0.25s ease;
+    }
+
+    .timer-fill.danger {
+      background: linear-gradient(90deg, #ff2857 0%, #ff6b81 100%);
+    }
+
+    .timer-pill-danger {
+      color: #e11d48 !important;
+      animation: countPop 0.45s ease-in-out infinite;
+    }
+
+    /* ==================== OPTION CHIPS ==================== */
+    .opt-chip {
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1.5px solid rgba(124, 92, 255, 0.18);
+      background: rgba(248, 245, 255, 0.85);
+      color: #5b459e;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    .opt-chip:hover {
+      background: #efeaff;
+      transform: translateY(-1px);
+    }
+
+    .opt-chip.selected {
+      background: linear-gradient(135deg, #6a42f4 0%, #8358ff 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 8px 18px -6px rgba(106, 66, 244, 0.48);
+    }
+
+    /* ==================== RESULTS RING ==================== */
+    .ring-progress {
+      transition: stroke-dashoffset 1s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s ease;
+    }
+
+  
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  
+    /* Full-card color wash & glow on swipe (replaces top stamp badges) */
+    .card-face-tint {
+      position: absolute;
+      inset: 0;
+      border-radius: 36px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .card-tint-green {
+      background: linear-gradient(155deg, rgba(24, 232, 108, 0.28) 0%, rgba(12, 200, 92, 0.14) 55%, rgba(255, 255, 255, 0.06) 100%);
+      box-shadow: inset 0 0 0 2.5px rgba(22, 222, 114, 0.9), 0 0 44px rgba(24, 232, 108, 0.6), 0 0 90px rgba(24, 232, 108, 0.32);
+    }
+
+    .card-tint-red {
+      background: linear-gradient(155deg, rgba(255, 36, 84, 0.28) 0%, rgba(244, 40, 86, 0.14) 55%, rgba(255, 255, 255, 0.06) 100%);
+      box-shadow: inset 0 0 0 2.5px rgba(255, 38, 86, 0.9), 0 0 44px rgba(255, 36, 84, 0.6), 0 0 90px rgba(255, 36, 84, 0.32);
+    }
+
+  
+  
+    /* Rounded top score/progress pill & 1s green glow on correct answer */
+    .score-pill {
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 10px 26px -10px rgba(106, 66, 244, 0.22);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.5, 0.64, 1);
+    }
+
+    @keyframes pillGreenGlow {
+      0% {
+        background: rgba(255, 255, 255, 0.9);
+        border-color: rgba(22, 222, 114, 0.95);
+        box-shadow: 0 0 0 3px rgba(24, 232, 108, 0.25), 0 0 28px rgba(24, 232, 108, 0.72), 0 0 54px rgba(24, 232, 108, 0.4);
+        transform: scale(1.06);
+      }
+      55% {
+        background: rgba(235, 255, 244, 0.96);
+        border-color: rgba(22, 222, 114, 0.88);
+        box-shadow: 0 0 0 4px rgba(24, 232, 108, 0.22), 0 0 34px rgba(24, 232, 108, 0.65), 0 0 60px rgba(24, 232, 108, 0.32);
+        transform: scale(1.03);
+      }
+      100% {
+        background: rgba(255, 255, 255, 0.88);
+        border-color: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 10px 26px -10px rgba(106, 66, 244, 0.22);
+        transform: scale(1);
+      }
+    }
+
+    .score-pill.glow-green {
+      animation: pillGreenGlow 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- ==================== SPLASH INTRO: N ♥ A ==================== -->
+  <div id="splashIntro" role="button" tabindex="0" aria-label="Giriş animasiyası">
+    <div class="splash-glow"></div>
+    <div class="splash-ring"></div>
+    <div id="splashFlowersLayer" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+    <div class="splash-monogram">
+      <span class="splash-letter splash-letter-n">N</span>
+      <span class="splash-heart-wrap" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="100%" height="100%">
+          <defs>
+            <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff3b7d"></stop>
+              <stop offset="100%" stop-color="#7c5cff"></stop>
+            </linearGradient>
+          </defs>
+          <path fill="url(#heartGrad)" d="M16 28.2s-1.2-.8-2.6-1.9C7.6 21.8 3 17.5 3 12.1 3 7.9 6.3 4.8 10.2 4.8c2.4 0 4.6 1.2 5.8 3.2 1.2-2 3.4-3.2 5.8-3.2 3.9 0 7.2 3.1 7.2 7.3 0 5.4-4.6 9.7-10.4 14.2-1.4 1.1-2.6 1.9-2.6 1.9z"></path>
+        </svg>
+      </span>
+      <span class="splash-letter splash-letter-a">A</span>
+    </div>
+    <div class="splash-progress-track">
+      <div class="splash-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Shared ambient background shapes -->
+  <div class="bg-circle-tl"></div>
+  <div class="bg-circle-br"></div>
+  <div class="bg-wash-right"></div>
+
+  <!-- Study mode dual-edge red/green glows -->
+  <div id="glowLeft" class="study-glow-left"></div>
+  <div id="glowRight" class="study-glow-right"></div>
+
+  <!-- Hidden file input -->
+  <input id="fileInput" type="file" accept=".txt,.csv,text/plain" class="hidden">
+
+  <!-- ==================== SCREEN 1: HOME (matches 22669.png) ==================== -->
+  <section id="screenHome" class="screen active" aria-label="Ana səhifə">
+    <div class="fixed top-5 left-5 z-10">
+      <button id="fullscreenBtn" type="button" class="top-icon-btn" aria-label="Tam ekran" title="Tam ekran">
+        <svg id="fsIconEnter" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+          <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+        </svg>
+        <svg id="fsIconExit" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+          <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+          <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+          <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="fixed top-5 right-5 z-10">
+      <button id="homeSettingsBtn" type="button" class="top-icon-btn" aria-label="Oyun ayarları" title="Oyun ayarları">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+          <circle cx="9" cy="6" r="2" fill="#fbfaff"></circle>
+          <circle cx="16" cy="12" r="2" fill="#fbfaff"></circle>
+          <circle cx="11" cy="18" r="2" fill="#fbfaff"></circle>
+        </svg>
+      </button>
+    </div>
+    <div class="flex flex-col items-center justify-center gap-10">
+      <div class="flex items-center justify-center gap-7 sm:gap-10">
+        <!-- Upload button -->
+        <button id="homeUploadBtn" type="button" class="soft-btn home-squircle" aria-label="Fayl yüklə">
+          <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#6f4bf7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 15V4"></path>
+            <path d="M7.5 8.5L12 4l4.5 4.5"></path>
+            <path d="M4 15.5V17.5a2.5 2.5 0 0 0 2.5 2.5h11a2.5 2.5 0 0 0 2.5-2.5v-2"></path>
+          </svg>
+        </button>
+
+        <!-- Play button -->
+        <button id="homePlayBtn" type="button" class="soft-btn home-squircle" aria-label="Başla">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="#6f4bf7">
+            <path d="M7.5 4.8c0-1.15 1.26-1.85 2.24-1.25l10.2 6.2c.94.57.94 1.93 0 2.5l-10.2 6.2c-.98.6-2.24-.1-2.24-1.25V4.8z"></path>
+          </svg>
+        </button>
+      </div>
+
+
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: UPLOAD (matches 22670.png) ==================== -->
+  <section id="screenUpload" class="screen" aria-label="Fayl yükləmə">
+    <!-- Minimal top nav -->
+    <div class="fixed top-5 left-5 right-5 flex items-center justify-between max-w-2xl mx-auto z-10">
+      <button id="uploadBackBtn" type="button" class="top-icon-btn" aria-label="Geri">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </button>
+
+      <button id="uploadStartBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-violet-600 text-white text-sm font-semibold shadow-lg shadow-violet-500/25 hover:bg-violet-700 active:scale-95 transition cursor-pointer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M7.5 4.8c0-1.15 1.26-1.85 2.24-1.25l10.2 6.2c.94.57.94 1.93 0 2.5l-10.2 6.2c-.98.6-2.24-.1-2.24-1.25V4.8z"></path>
+        </svg>
+        Başla
+      </button>
+    </div>
+
+    <div class="w-full max-w-md flex flex-col items-center gap-7 mt-10">
+      <!-- Top "Yüklə" pill button -->
+      <button id="uploadPillBtn" type="button" class="soft-btn upload-pill">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6f4bf7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15V4"></path>
+          <path d="M7.5 8.5L12 4l4.5 4.5"></path>
+          <path d="M4 15.5V17.5a2.5 2.5 0 0 0 2.5 2.5h11a2.5 2.5 0 0 0 2.5-2.5v-2"></path>
+        </svg>
+        <span>Yüklə</span>
+      </button>
+
+      <!-- Dashed "Önizləmə yeri" container -->
+      <div id="previewBox" class="preview-box" role="button" tabindex="0" aria-label="Önizləmə yeri">
+        <!-- Empty state (exact match to 22670.png) -->
+        <div id="previewEmpty" class="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center cursor-pointer">
+          <!-- Eye icon with rays -->
+          <svg width="86" height="72" viewBox="0 0 64 54" fill="none" aria-hidden="true">
+            <path d="M32 6V12" stroke="#b39df7" stroke-width="4.2" stroke-linecap="round"></path>
+            <path d="M18 11L21 16" stroke="#b39df7" stroke-width="4.2" stroke-linecap="round"></path>
+            <path d="M46 11L43 16" stroke="#b39df7" stroke-width="4.2" stroke-linecap="round"></path>
+            <path d="M6 34C12.5 23 21.5 18 32 18C42.5 18 51.5 23 58 34C51.5 45 42.5 50 32 50C21.5 50 12.5 45 6 34Z" fill="#b39df7"></path>
+            <circle cx="32" cy="34" r="9.5" fill="#faf8ff"></circle>
+            <circle cx="32" cy="34" r="4.8" fill="#b39df7"></circle>
+          </svg>
+          <p class="text-xl font-semibold tracking-tight" style="color: #a68ef7;">Önizləmə yeri</p>
+          <p class="text-xs text-violet-400 max-w-[240px]">.txt faylını seçin və ya bura sürüşdürün<br><span class="opacity-80">məs: abandon - tərk etmək</span></p>
+        </div>
+
+        <!-- Loaded preview list -->
+        <div id="previewLoaded" class="hidden flex-1 flex flex-col min-h-0">
+          <div class="flex items-center justify-between px-5 py-3.5 border-b border-violet-200/70 bg-white/55">
+            <div class="min-w-0">
+              <div id="previewFileName" class="text-sm font-bold text-violet-900 truncate">Nümunə siyahı</div>
+              <div id="previewCount" class="text-[11px] font-medium text-violet-500">10 kart</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="downloadSampleBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-violet-600 bg-violet-100/80 hover:bg-violet-200/80 transition cursor-pointer" title="Nümunə .txt endir">
+                Nümunə
+              </button>
+              <button id="clearDeckBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition cursor-pointer">
+                Təmizlə
+              </button>
+            </div>
+          </div>
+
+          <ul id="previewList" class="preview-scroll flex-1 overflow-y-auto px-4 py-3 space-y-2"></ul>
+        </div>
+      </div>
+
+      <!-- Subtle helper row: paste text manually -->
+      <div class="flex items-center gap-3 text-xs font-medium text-violet-600/85">
+        <button id="openPasteBtn" type="button" class="px-3.5 py-2 rounded-full bg-white/75 border border-violet-200/70 hover:bg-white transition cursor-pointer shadow-sm">
+          Əllə mətn əlavə et
+        </button>
+        <button id="loadSampleBtn" type="button" class="px-3.5 py-2 rounded-full bg-white/75 border border-violet-200/70 hover:bg-white transition cursor-pointer shadow-sm">
+          Nümunə sözlər
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: STUDY / CARDS (matches 22788.png) ==================== -->
+  <section id="screenStudy" class="screen" aria-label="Kart testi">
+    <!-- Ultra-clean minimal top bar (no back arrow, no timer logo) -->
+    <div class="fixed top-5 left-5 right-5 flex items-center justify-center max-w-xl mx-auto z-10 pointer-events-none">
+      <div id="scorePill" class="score-pill pointer-events-auto flex items-center gap-3.5 px-5 py-2.5 text-sm font-bold text-violet-900">
+        <span id="scoreDontCount" class="text-rose-500">0</span>
+        <span class="text-violet-300">|</span>
+        <span id="progressLabel">1 / 10</span>
+        <span id="timerInlineSep" class="hidden text-violet-300">|</span>
+        <span id="timerInlineText" class="hidden font-extrabold text-violet-700">10-10</span>
+        <span class="text-violet-300">|</span>
+        <span id="scoreKnowCount" class="text-emerald-600">0</span>
+      </div>
+
+      <button id="speakBtn" type="button" class="pointer-events-auto fixed top-5 right-5 top-icon-btn" aria-label="Səsli oxu" title="Səsli oxu">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+          <path d="M18.8 5.2a9 9 0 0 1 0 13.6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Active card stage -->
+    <div id="studyActiveWrap" class="flex flex-col items-center justify-center gap-4 mt-10">
+      <div id="cardStage" class="card-stage">
+        <div id="ghostCard" class="card-ghost" aria-hidden="true">
+          <div id="ghostCardText" class="card-text-main text-3xl sm:text-4xl transition-opacity duration-200" style="opacity: 0;"></div>
+        </div>
+
+        <div id="activeCard" class="flashcard" tabindex="0" role="button" aria-label="Kartı çevirmək üçün toxunun">
+          <!-- Front face -->
+          <div class="card-face card-front">
+            <div id="tintFrontGreen" class="card-face-tint card-tint-green"></div>
+            <div id="tintFrontRed" class="card-face-tint card-tint-red"></div>
+
+
+            <div id="cardFrontText" class="card-text-main text-3xl sm:text-4xl">The sky is blue.</div>
+
+            <div class="absolute bottom-5 text-[11px] font-medium text-violet-400/90">
+              Çevirmək üçün toxunun
+            </div>
+          </div>
+
+          <!-- Back face -->
+          <div class="card-face card-back">
+            <div id="tintBackGreen" class="card-face-tint card-tint-green"></div>
+            <div id="tintBackRed" class="card-face-tint card-tint-red"></div>
+            <span class="absolute top-5 px-3.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-emerald-100/90 text-emerald-700 border border-emerald-200/70">
+              Tərcümə
+            </span>
+
+            <div id="cardBackText" class="card-text-main text-2xl sm:text-3xl">Göy üzü mavidir.</div>
+            <div id="cardBackHint" class="mt-3 text-xs font-medium text-emerald-600/75"></div>
+
+            <div class="absolute bottom-5 text-[11px] font-medium text-emerald-600/75">
+              ← Bilmirəm · Bilirəm →
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom swipe action buttons -->
+      <div class="flex items-center justify-center gap-6">
+        <button id="btnDont" type="button" class="action-btn action-btn-no" aria-label="Bilmirəm (sola sürüşdür)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+
+        <button id="btnFlip" type="button" class="action-btn action-btn-flip" aria-label="Çevir">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+        </button>
+
+        <button id="btnKnow" type="button" class="action-btn action-btn-yes" aria-label="Bilirəm (sağa sürüşdür)">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Completion summary card (compact, fits every phone screen without scroll) -->
+    <div id="studyDoneWrap" class="hidden w-full max-w-[360px] mt-10">
+      <div class="rounded-[30px] bg-white/90 backdrop-blur-2xl border border-white/95 shadow-2xl shadow-violet-500/20 p-5 sm:p-6 text-center flex flex-col items-center gap-3.5">
+        <!-- Compact Animated Accuracy Ring -->
+        <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center shrink-0">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(124, 92, 255, 0.12)" stroke-width="11"></circle>
+            <circle id="doneRing" class="ring-progress" cx="60" cy="60" r="50" fill="none" stroke="#16d471" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="donePercent" class="text-2xl sm:text-[1.7rem] font-extrabold text-violet-950 leading-none tracking-tight">0%</span>
+            <span class="text-[9px] font-bold uppercase tracking-wider text-violet-400 mt-0.5">Dəqiqlik</span>
+          </div>
+        </div>
+
+        <div class="leading-tight">
+          <h2 id="doneTitle" class="text-xl sm:text-2xl font-extrabold text-violet-950">Sessiya bitdi!</h2>
+          <p id="doneSubtitle" class="text-xs text-violet-500 mt-1">Nəticəniz hazırdır</p>
+        </div>
+
+        <!-- Compact Stat Grid -->
+        <div class="w-full grid grid-cols-3 gap-2">
+          <div class="rounded-2xl bg-emerald-50/95 border border-emerald-100 py-2.5 px-1.5">
+            <div id="doneKnow" class="text-lg font-extrabold text-emerald-600 leading-none">0</div>
+            <div class="text-[10px] font-semibold text-emerald-700/80 mt-1">Bilirəm</div>
+          </div>
+          <div class="rounded-2xl bg-rose-50/95 border border-rose-100 py-2.5 px-1.5">
+            <div id="doneDont" class="text-lg font-extrabold text-rose-500 leading-none">0</div>
+            <div class="text-[10px] font-semibold text-rose-700/80 mt-1">Bilmirəm</div>
+          </div>
+          <div class="rounded-2xl bg-violet-50/95 border border-violet-100 py-2.5 px-1.5">
+            <div id="doneTime" class="text-lg font-extrabold text-violet-600 leading-none">0s</div>
+            <div class="text-[10px] font-semibold text-violet-700/80 mt-1">Vaxt</div>
+          </div>
+        </div>
+
+        <!-- Compact horizontal chips for missed words (zero vertical bloat!) -->
+        <div id="doneMissedSection" class="hidden w-full text-left">
+          <div class="flex items-center justify-between mb-1.5 px-0.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-500">Təkrarlanmalı</span>
+            <span id="doneMissedBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-600">0</span>
+          </div>
+          <ul id="doneMissedList" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></ul>
+        </div>
+
+        <div class="w-full flex flex-col gap-2 pt-0.5">
+          <button id="retryMissedBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold text-sm shadow-lg shadow-violet-500/25 hover:opacity-95 active:scale-[0.98] transition cursor-pointer">
+            Bilmədiklərimi təkrarla
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="restartAllBtn" type="button" class="py-2.5 rounded-2xl bg-white text-violet-700 font-bold text-xs border border-violet-200 hover:bg-violet-50 active:scale-[0.98] transition cursor-pointer">
+              Yenidən başla
+            </button>
+            <button id="doneUploadBtn" type="button" class="py-2.5 rounded-2xl bg-violet-50 text-violet-600 font-bold text-xs border border-violet-100 hover:bg-violet-100 active:scale-[0.98] transition cursor-pointer">
+              Yeni .txt yüklə
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="doneSettingsBtn" type="button" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-2xl text-violet-600 font-semibold text-xs hover:bg-violet-50 active:scale-[0.98] transition cursor-pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="13" r="8"></circle>
+                <path d="M12 9v4l2.5 2.5"></path>
+                <path d="M9 2h6"></path>
+              </svg>
+              Rejim / Vaxt
+            </button>
+            <button id="doneHomeBtn" type="button" class="py-2 rounded-2xl text-violet-500 font-semibold text-xs hover:bg-violet-50 active:scale-[0.98] transition cursor-pointer">
+              Ana səhifə
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: MANUAL PASTE ==================== -->
+  <div id="pasteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-violet-950/30 backdrop-blur-sm transition-opacity duration-200">
+    <div style="animation: modalIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;" class="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-violet-100 p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-violet-950">Sözləri yapışdır</h3>
+        <button id="closePasteModal" type="button" class="w-8 h-8 rounded-full hover:bg-violet-50 flex items-center justify-center text-violet-500 cursor-pointer" aria-label="Bağla">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-violet-500 leading-relaxed">
+        Hər sətirdə bir söz və ya cümlə yazın. Ayırıcı olaraq <code>-</code>, <code>:</code>, <code>=</code> və ya <code>Tab</code> istifadə edə bilərsiniz.
+      </p>
+
+      <textarea id="pasteTextarea" rows="7" class="w-full rounded-2xl border border-violet-200 p-3.5 text-sm text-violet-950 focus:outline-none focus:ring-2 focus:ring-violet-400 resize-none font-mono" placeholder="abandon - tərk etmək&#10;resilient - dayanıqlı&#10;The sky is blue. - Göy üzü mavidir."></textarea>
+
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancelPasteBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-violet-600 hover:bg-violet-50 cursor-pointer">
+          Ləğv et
+        </button>
+        <button id="savePasteBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-violet-600 text-white hover:bg-violet-700 shadow-md shadow-violet-500/20 cursor-pointer">
+          Əlavə et
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MODE & CHALLENGE ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-violet-950/30 backdrop-blur-sm">
+    <div style="animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;" class="w-full max-w-sm rounded-[30px] bg-white shadow-2xl border border-violet-100 p-6 flex flex-col gap-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-violet-950">Oyun rejimi</h3>
+        <button id="closeSettingsModal" type="button" class="w-8 h-8 rounded-full hover:bg-violet-50 flex items-center justify-center text-violet-500 cursor-pointer" aria-label="Bağla">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Order -->
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-violet-400">Sıralama</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="opt-chip" data-order="normal">Düz (Normal)</button>
+          <button type="button" class="opt-chip" data-order="random">Təsadüfi (Random)</button>
+        </div>
+      </div>
+
+      <!-- Direction -->
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-violet-400">Dil istiqaməti</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="opt-chip" data-dir="en-az">EN → AZ</button>
+          <button type="button" class="opt-chip" data-dir="az-en">AZ → EN</button>
+        </div>
+      </div>
+
+      <!-- Challenge Timer -->
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-violet-400">Challenge (Hər sözə vaxt)</span>
+        <div class="grid grid-cols-5 gap-1.5">
+          <button type="button" class="opt-chip px-1 text-center" data-timer="0">Yox</button>
+          <button type="button" class="opt-chip px-1 text-center" data-timer="5">5s</button>
+          <button type="button" class="opt-chip px-1 text-center" data-timer="10">10s</button>
+          <button type="button" class="opt-chip px-1 text-center" data-timer="15">15s</button>
+          <button type="button" class="opt-chip px-1 text-center" data-timer="25">25s</button>
+        </div>
+      </div>
+
+      <button id="applySettingsStartBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold text-sm shadow-lg shadow-violet-500/25 hover:opacity-95 active:scale-[0.98] transition cursor-pointer mt-1">
+        Başla
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'wordcard_deck_v1';
+      const SETTINGS_KEY = 'wordcard_settings_v1';
+
+      const SAMPLE_CARDS = [
+        { en: 'The sky is blue.', tr: 'Göy üzü mavidir.' },
+        { en: 'abandon', tr: 'tərk etmək' },
+        { en: 'resilient', tr: 'dayanıqlı, dözümlü' },
+        { en: 'curious', tr: 'maraqlı, həvəsli' },
+        { en: 'achieve', tr: 'nail olmaq' },
+        { en: 'hesitate', tr: 'tərəddüd etmək' },
+        { en: 'essential', tr: 'vacib, zəruri' },
+        { en: 'embrace', tr: 'qucaqlamaq, qəbul etmək' },
+        { en: 'frequent', tr: 'tez-tez baş verən' },
+        { en: 'determined', tr: 'qətiyyətli, əzmli' }
+      ];
+
+      // App state
+      let state = {
+        screen: 'home',
+        fileName: 'Nümunə siyahı',
+        deck: [...SAMPLE_CARDS],
+        sessionQueue: [],
+        sessionTotal: 0,
+        sessionIndex: 0,
+        known: [],
+        missed: [],
+        isFlipped: false,
+        isAnimating: false,
+        sessionStartedAt: 0,
+        orderMode: 'normal',     // 'normal' | 'random'
+        direction: 'en-az',      // 'en-az' | 'az-en'
+        challengeSeconds: 0      // 0 | 5 | 10 | 15 | 25
+      };
+
+      let timerInterval = null;
+      let timerRemainingMs = 0;
+
+      // DOM refs
+      const screens = {
+        home: document.getElementById('screenHome'),
+        upload: document.getElementById('screenUpload'),
+        study: document.getElementById('screenStudy')
+      };
+
+      const fileInput = document.getElementById('fileInput');
+
+
+      const previewBox = document.getElementById('previewBox');
+      const previewEmpty = document.getElementById('previewEmpty');
+      const previewLoaded = document.getElementById('previewLoaded');
+      const previewFileName = document.getElementById('previewFileName');
+      const previewCount = document.getElementById('previewCount');
+      const previewList = document.getElementById('previewList');
+
+      const studyActiveWrap = document.getElementById('studyActiveWrap');
+      const studyDoneWrap = document.getElementById('studyDoneWrap');
+      const progressLabel = document.getElementById('progressLabel');
+      const scoreDontCount = document.getElementById('scoreDontCount');
+      const scorePill = document.getElementById('scorePill');
+      const scoreKnowCount = document.getElementById('scoreKnowCount');
+
+      const cardStage = document.getElementById('cardStage');
+      const activeCard = document.getElementById('activeCard');
+      const ghostCard = document.getElementById('ghostCard');
+      const ghostCardText = document.getElementById('ghostCardText');
+
+      const glowLeft = document.getElementById('glowLeft');
+      const glowRight = document.getElementById('glowRight');
+      const cardFrontText = document.getElementById('cardFrontText');
+      const cardBackText = document.getElementById('cardBackText');
+      const cardBackHint = document.getElementById('cardBackHint');
+      const tintFrontGreen = document.getElementById('tintFrontGreen');
+      const tintFrontRed = document.getElementById('tintFrontRed');
+      const tintBackGreen = document.getElementById('tintBackGreen');
+      const tintBackRed = document.getElementById('tintBackRed');
+      const splashFlowersLayer = document.getElementById('splashFlowersLayer');
+
+      function setCardTint(side, amount) {
+        const clamped = Math.max(0, Math.min(1, amount));
+        if (side === 'green') {
+          tintFrontGreen.style.opacity = String(clamped);
+          tintBackGreen.style.opacity = String(clamped);
+          tintFrontRed.style.opacity = '0';
+          tintBackRed.style.opacity = '0';
+        } else if (side === 'red') {
+          tintFrontRed.style.opacity = String(clamped);
+          tintBackRed.style.opacity = String(clamped);
+          tintFrontGreen.style.opacity = '0';
+          tintBackGreen.style.opacity = '0';
+        } else {
+          tintFrontGreen.style.opacity = '0';
+          tintBackGreen.style.opacity = '0';
+          tintFrontRed.style.opacity = '0';
+          tintBackRed.style.opacity = '0';
+        }
+      }
+
+      const splashIntro = document.getElementById('splashIntro');
+      const timerInlineSep = document.getElementById('timerInlineSep');
+      const timerInlineText = document.getElementById('timerInlineText');
+      const settingsModal = document.getElementById('settingsModal');
+
+      const doneRing = document.getElementById('doneRing');
+      const doneTitle = document.getElementById('doneTitle');
+      const doneKnow = document.getElementById('doneKnow');
+      const doneDont = document.getElementById('doneDont');
+      const doneTime = document.getElementById('doneTime');
+      const donePercent = document.getElementById('donePercent');
+      const doneSubtitle = document.getElementById('doneSubtitle');
+      const doneMissedSection = document.getElementById('doneMissedSection');
+      const doneMissedBadge = document.getElementById('doneMissedBadge');
+      const doneMissedList = document.getElementById('doneMissedList');
+      const retryMissedBtn = document.getElementById('retryMissedBtn');
+
+      const pasteModal = document.getElementById('pasteModal');
+      const pasteTextarea = document.getElementById('pasteTextarea');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2400);
+      }
+
+      // Storage helpers (sandbox-safe)
+      function saveDeck() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            fileName: state.fileName,
+            deck: state.deck
+          }));
+        } catch (e) {
+          // ignore storage restrictions
+        }
+      }
+
+      function loadDeck() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.deck) && parsed.deck.length > 0) {
+            state.deck = parsed.deck;
+            state.fileName = parsed.fileName || 'Yüklənmiş siyahı';
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+            orderMode: state.orderMode,
+            direction: state.direction,
+            challengeSeconds: state.challengeSeconds
+          }));
+        } catch (e) {}
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (p.orderMode === 'normal' || p.orderMode === 'random') state.orderMode = p.orderMode;
+          if (p.direction === 'en-az' || p.direction === 'az-en') state.direction = p.direction;
+          if ([0, 5, 10, 15, 25].includes(Number(p.challengeSeconds))) state.challengeSeconds = Number(p.challengeSeconds);
+        } catch (e) {}
+      }
+
+      function syncSettingsChips() {
+        document.querySelectorAll('[data-order]').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.order === state.orderMode);
+        });
+        document.querySelectorAll('[data-dir]').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.dir === state.direction);
+        });
+        document.querySelectorAll('[data-timer]').forEach(btn => {
+          btn.classList.toggle('selected', Number(btn.dataset.timer) === state.challengeSeconds);
+        });
+      }
+
+      function openSettingsModal() {
+        stopCardTimer();
+        syncSettingsChips();
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
+      }
+
+      function closeSettingsModal() {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+        if (state.screen === 'study' && studyDoneWrap.classList.contains('hidden')) {
+          startCardTimer();
+        }
+      }
+
+      function getFrontText(card) {
+        return state.direction === 'az-en' ? card.tr : card.en;
+      }
+
+      function getBackText(card) {
+        return state.direction === 'az-en' ? card.en : card.tr;
+      }
+
+      function stopCardTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startCardTimer() {
+        stopCardTimer();
+        if (!state.challengeSeconds || state.challengeSeconds <= 0) {
+          timerInlineSep.classList.add('hidden');
+          timerInlineText.classList.add('hidden');
+          return;
+        }
+        if (state.screen !== 'study' || state.sessionIndex >= state.sessionQueue.length) {
+          timerInlineSep.classList.add('hidden');
+          timerInlineText.classList.add('hidden');
+          return;
+        }
+
+        timerInlineSep.classList.remove('hidden');
+        timerInlineText.classList.remove('hidden');
+        timerInlineText.classList.remove('timer-pill-danger');
+
+        const totalSec = state.challengeSeconds;
+        timerRemainingMs = totalSec * 1000;
+        timerInlineText.textContent = `${totalSec}-${totalSec}`;
+
+        const tick = 100;
+        timerInterval = setInterval(() => {
+          if (state.screen !== 'study' || !studyDoneWrap.classList.contains('hidden')) {
+            stopCardTimer();
+            return;
+          }
+          timerRemainingMs = Math.max(0, timerRemainingMs - tick);
+          const secsLeft = Math.ceil(timerRemainingMs / 1000);
+          timerInlineText.textContent = `${totalSec}-${secsLeft}`;
+          timerInlineText.classList.toggle('timer-pill-danger', secsLeft <= 3);
+
+          if (timerRemainingMs <= 0) {
+            stopCardTimer();
+            answerCard('left');
+          }
+        }, tick);
+      }
+
+      function launchSplashHearts() {
+        const dotColors = ['rgba(255, 77, 136, 0.45)', 'rgba(124, 92, 255, 0.4)', 'rgba(196, 181, 253, 0.55)'];
+        for (let i = 0; i < 8; i++) {
+          const d = document.createElement('div');
+          d.className = 'minimal-dot';
+          const sz = 6 + Math.random() * 8;
+          d.style.width = `${sz}px`;
+          d.style.height = `${sz}px`;
+          d.style.left = `${16 + Math.random() * 68}%`;
+          d.style.top = `${22 + Math.random() * 56}%`;
+          d.style.background = dotColors[i % dotColors.length];
+          d.style.setProperty('--dur', `${2.6 + Math.random() * 1.4}s`);
+          d.style.setProperty('--delay', `${Math.random() * 1.2}s`);
+          splashFlowersLayer.appendChild(d);
+        }
+      }
+
+      let splashTimer = null;
+      function dismissSplash() {
+        if (!splashIntro || splashIntro.classList.contains('hide')) return;
+        clearTimeout(splashTimer);
+        splashIntro.classList.add('hide');
+        setTimeout(() => {
+          splashIntro.remove();
+        }, 700);
+      }
+
+      // Text parser supporting multiple common formats:
+      // "abandon - terk etmek", "abandon: terk etmek", "abandon = terk etmek", tab, semicolon, pipe
+      function parseTextToCards(text) {
+        const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+        const cards = [];
+
+        for (let rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+
+          let parts = null;
+          if (line.includes('\t')) {
+            parts = line.split('\t');
+          } else if (/\s+[-–—]\s+/.test(line)) {
+            parts = line.split(/\s+[-–—]\s+/);
+          } else if (line.includes(' = ')) {
+            parts = line.split(' = ');
+          } else if (line.includes('=')) {
+            parts = line.split('=');
+          } else if (line.includes(':')) {
+            const idx = line.indexOf(':');
+            parts = [line.slice(0, idx), line.slice(idx + 1)];
+          } else if (line.includes(';')) {
+            parts = line.split(';');
+          } else if (line.includes('|')) {
+            parts = line.split('|');
+          } else if (line.includes('-')) {
+            const idx = line.indexOf('-');
+            parts = [line.slice(0, idx), line.slice(idx + 1)];
+          } else if (line.includes(',')) {
+            const idx = line.indexOf(',');
+            parts = [line.slice(0, idx), line.slice(idx + 1)];
+          }
+
+          if (parts && parts.length >= 2) {
+            const en = parts[0].trim().replace(/^["']|["']$/g, '');
+            const tr = parts.slice(1).join(' ').trim().replace(/^["']|["']$/g, '');
+            if (en) {
+              cards.push({ en, tr: tr || '(Tərcümə yoxdur)' });
+            }
+          } else {
+            cards.push({ en: line, tr: '(Özünüzü yoxlayın)' });
+          }
+        }
+        return cards;
+      }
+
+      // Navigation
+      function goToScreen(name) {
+        if (name !== 'study') stopCardTimer();
+        state.screen = name;
+        Object.keys(screens).forEach(key => {
+          screens[key].classList.toggle('active', key === name);
+        });
+        document.body.classList.toggle('mode-study', name === 'study');
+
+        if (name === 'upload') {
+          renderPreview();
+        } else if (name === 'home') {
+          updateHomeBadge();
+        }
+      }
+
+      function updateHomeBadge() {
+        // Home badge intentionally removed for cleaner minimalist screen
+      }
+
+      // Preview rendering (Upload screen)
+      function renderPreview() {
+        if (!state.deck.length) {
+          previewEmpty.classList.remove('hidden');
+          previewLoaded.classList.add('hidden');
+          return;
+        }
+
+        previewEmpty.classList.add('hidden');
+        previewLoaded.classList.remove('hidden');
+        previewFileName.textContent = state.fileName;
+        previewCount.textContent = `${state.deck.length} kart`;
+
+        previewList.innerHTML = '';
+        state.deck.forEach((card, idx) => {
+          const li = document.createElement('li');
+          li.className = 'preview-item-anim flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-white/80 border border-violet-100/90 shadow-sm';
+          li.style.animationDelay = `${Math.min(idx * 28, 280)}ms`;
+
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0 flex-1';
+
+          const enDiv = document.createElement('div');
+          enDiv.className = 'text-sm font-bold text-violet-900 truncate';
+          enDiv.textContent = card.en;
+
+          const trDiv = document.createElement('div');
+          trDiv.className = 'text-xs text-violet-500 truncate';
+          trDiv.textContent = card.tr;
+
+          textWrap.appendChild(enDiv);
+          textWrap.appendChild(trDiv);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'w-7 h-7 rounded-full flex items-center justify-center text-violet-300 hover:text-rose-500 hover:bg-rose-50 transition shrink-0 cursor-pointer';
+          delBtn.setAttribute('aria-label', 'Kartı sil');
+          delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+          delBtn.addEventListener('click', () => {
+            state.deck.splice(idx, 1);
+            saveDeck();
+            renderPreview();
+            updateHomeBadge();
+          });
+
+          li.appendChild(textWrap);
+          li.appendChild(delBtn);
+          previewList.appendChild(li);
+        });
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const text = String(ev.target.result || '');
+          const parsed = parseTextToCards(text);
+          if (parsed.length === 0) {
+            showToast('Faylda söz tapılmadı.');
+            return;
+          }
+          state.deck = parsed;
+          state.fileName = file.name;
+          saveDeck();
+          renderPreview();
+          updateHomeBadge();
+          showToast(`${parsed.length} kart yükləndi!`);
+        };
+        reader.onerror = function () {
+          showToast('Fayl oxuna bilmədi.');
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      // Study session logic
+      function startSession(cards) {
+        if (!cards || cards.length === 0) {
+          showToast('Əvvəlcə .txt fayl yükləyin.');
+          goToScreen('upload');
+          return;
+        }
+        const prepared = cards.map(c => ({ ...c }));
+        state.sessionQueue = state.orderMode === 'random' ? shuffleArray(prepared) : prepared;
+        state.sessionTotal = state.sessionQueue.length;
+        state.sessionIndex = 0;
+        state.known = [];
+        state.missed = [];
+        state.isFlipped = false;
+        state.isAnimating = false;
+        state.sessionStartedAt = Date.now();
+
+        resetGlows();
+        studyActiveWrap.classList.remove('hidden');
+        studyDoneWrap.classList.add('hidden');
+        goToScreen('study');
+        renderCurrentCard();
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function fitCardFont(el, text) {
+        const len = text.length;
+        if (len <= 14) {
+          el.className = 'card-text-main text-4xl sm:text-[2.6rem]';
+        } else if (len <= 28) {
+          el.className = 'card-text-main text-3xl sm:text-[2.1rem]';
+        } else if (len <= 60) {
+          el.className = 'card-text-main text-xl sm:text-2xl';
+        } else {
+          el.className = 'card-text-main text-lg sm:text-xl';
+        }
+      }
+
+      function renderCurrentCard() {
+        const remaining = state.sessionQueue.length - state.sessionIndex;
+        scoreDontCount.textContent = String(state.missed.length);
+        scoreKnowCount.textContent = String(state.known.length);
+
+        if (remaining <= 0) {
+          showCompletion();
+          return;
+        }
+
+        const current = state.sessionQueue[state.sessionIndex];
+        progressLabel.textContent = `${state.sessionIndex + 1} / ${state.sessionTotal}`;
+
+        state.isFlipped = false;
+        activeCard.classList.remove('flipped', 'animating', 'dragging', 'spring-back', 'promoting');
+        activeCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        activeCard.style.opacity = '1';
+        setCardTint('none', 0);
+
+        const front = getFrontText(current);
+        const back = getBackText(current);
+
+        cardFrontText.textContent = front;
+        fitCardFont(cardFrontText, front);
+
+        cardBackText.textContent = back;
+        fitCardFont(cardBackText, back);
+        cardBackHint.textContent = front;
+
+        if (remaining > 1) {
+          const next = state.sessionQueue[state.sessionIndex + 1];
+          const nextFront = getFrontText(next);
+          ghostCardText.textContent = nextFront;
+          fitCardFont(ghostCardText, nextFront);
+          ghostCardText.style.opacity = '0';
+          ghostCard.classList.remove('dragging-sync');
+          ghostCard.style.opacity = '1';
+          ghostCard.style.transform = 'translate3d(0, 14px, 0) scale(0.925)';
+        } else {
+          ghostCardText.textContent = '';
+          ghostCardText.style.opacity = '0';
+          ghostCard.style.opacity = '0';
+          ghostCard.style.transform = 'translate3d(0, 22px, 0) scale(0.88)';
+        }
+
+        startCardTimer();
+      }
+
+      function showCompletion() {
+        stopCardTimer();
+        studyActiveWrap.classList.add('hidden');
+        studyDoneWrap.classList.remove('hidden');
+
+        const knowN = state.known.length;
+        const dontN = state.missed.length;
+        const total = knowN + dontN;
+        const pct = total > 0 ? Math.round((knowN / total) * 100) : 0;
+        const elapsedSec = Math.max(1, Math.round((Date.now() - state.sessionStartedAt) / 1000));
+        const timeText = elapsedSec >= 60
+          ? `${Math.floor(elapsedSec / 60)}d ${elapsedSec % 60}s`
+          : `${elapsedSec}s`;
+
+        doneKnow.textContent = String(knowN);
+        doneDont.textContent = String(dontN);
+        doneTime.textContent = timeText;
+        donePercent.textContent = `${pct}%`;
+
+        // Animate accuracy ring
+        const circumference = 314.16;
+        const offset = circumference - (pct / 100) * circumference;
+        doneRing.style.strokeDashoffset = String(circumference);
+        if (pct >= 80) {
+          doneRing.setAttribute('stroke', '#16d471');
+          doneTitle.textContent = 'Mükəmməl nəticə!';
+        } else if (pct >= 50) {
+          doneRing.setAttribute('stroke', '#7c5cff');
+          doneTitle.textContent = 'Çox yaxşı iş!';
+        } else {
+          doneRing.setAttribute('stroke', '#ff3b7d');
+          doneTitle.textContent = 'Yaxşı başlanğıc!';
+        }
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            doneRing.style.strokeDashoffset = String(offset);
+          });
+        });
+
+        // Missed words list
+        if (dontN === 0) {
+          doneSubtitle.textContent = 'Bütün sözləri tam doğru bildiniz!';
+          retryMissedBtn.classList.add('hidden');
+          doneMissedSection.classList.add('hidden');
+        } else {
+          doneSubtitle.textContent = `${dontN} sözü təkrarlasanız daha möhkəm olacaq.`;
+          retryMissedBtn.classList.remove('hidden');
+          doneMissedSection.classList.remove('hidden');
+          doneMissedBadge.textContent = String(dontN);
+          doneMissedList.innerHTML = '';
+          state.missed.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'shrink-0 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-100 text-[11px] font-bold text-rose-700 whitespace-nowrap';
+            li.textContent = `${item.en}`;
+            doneMissedList.appendChild(li);
+          });
+        }
+      }
+
+      function flipCard() {
+        if (state.screen !== 'study' || state.isAnimating) return;
+        state.isFlipped = !state.isFlipped;
+        activeCard.classList.toggle('flipped', state.isFlipped);
+        if (state.isFlipped) {
+          document.documentElement.style.setProperty('--green-glow', '0.92');
+          document.documentElement.style.setProperty('--red-glow', '0.32');
+          if (glowRight) glowRight.style.transform = 'scale(1.1)';
+          if (glowLeft) glowLeft.style.transform = 'scale(0.92)';
+        } else {
+          resetGlows();
+        }
+      }
+
+      function resetGlows() {
+        document.documentElement.style.setProperty('--red-glow', '0.72');
+        document.documentElement.style.setProperty('--green-glow', '0.72');
+        if (glowLeft) glowLeft.style.transform = '';
+        if (glowRight) glowRight.style.transform = '';
+      }
+
+      function popBadge(el) {
+        el.classList.remove('count-pop');
+        void el.offsetWidth;
+        el.classList.add('count-pop');
+      }
+
+      function answerCard(direction) {
+        if (state.sessionIndex >= state.sessionQueue.length) return;
+        stopCardTimer();
+
+        const current = state.sessionQueue[state.sessionIndex];
+        const isKnow = direction === 'right';
+
+        if (isKnow) {
+          state.known.push(current);
+          setCardTint('green', 1);
+          document.documentElement.style.setProperty('--green-glow', '0.95');
+          scorePill.classList.remove('glow-green');
+          void scorePill.offsetWidth;
+          scorePill.classList.add('glow-green');
+        } else {
+          state.missed.push(current);
+          setCardTint('red', 1);
+          document.documentElement.style.setProperty('--red-glow', '0.95');
+        }
+
+        // Clone the current card visually so it flies away independently with silky smooth motion
+        const clone = activeCard.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        clone.classList.remove('flashcard', 'dragging', 'animating', 'spring-back', 'promoting');
+        clone.classList.add('flying-card');
+
+        // Start cleanly from the exact current drag/rest position
+        const currentTransform = activeCard.style.transform && activeCard.style.transform !== 'none'
+          ? activeCard.style.transform
+          : 'translate3d(0, 0, 0) rotate(0deg)';
+        clone.style.transform = currentTransform;
+        clone.style.opacity = '1';
+        cardStage.appendChild(clone);
+
+        // Force layout commit so the browser ALWAYS runs the full fly-out transition
+        void clone.offsetWidth;
+
+        const outX = isKnow ? Math.max(window.innerWidth * 0.85, 420) : -Math.max(window.innerWidth * 0.85, 420);
+        const rot = isKnow ? 24 : -24;
+
+        clone.style.transform = `translate3d(${outX}px, 28px, 0) rotate(${rot}deg)`;
+        clone.style.opacity = '0';
+
+        setTimeout(() => {
+          clone.remove();
+        }, 460);
+
+        // Immediately advance & promote the next card with ZERO delay!
+        popBadge(isKnow ? scoreKnowCount : scoreDontCount);
+        state.sessionIndex += 1;
+        state.isAnimating = false;
+        renderCurrentCard();
+
+        if (state.sessionIndex < state.sessionQueue.length) {
+          activeCard.classList.remove('promoting');
+          void activeCard.offsetWidth;
+          activeCard.classList.add('promoting');
+        }
+
+        setTimeout(() => {
+          resetGlows();
+        }, 260);
+      }
+
+      // Speech synthesis pronunciation
+      function speakCurrent() {
+        if (state.sessionIndex >= state.sessionQueue.length) return;
+        const text = state.sessionQueue[state.sessionIndex].en;
+        if (!('speechSynthesis' in window)) {
+          showToast('Bu brauzer səsli oxunuşu dəstəkləmir.');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = 0.92;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          showToast('Səsli oxuma mümkün olmadı.');
+        }
+      }
+
+      // Swipe / Drag pointer gesture handling with velocity & ghost parallax
+      let drag = {
+        active: false,
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastTime: 0,
+        velocityX: 0,
+        dx: 0,
+        dy: 0,
+        moved: false,
+        rafId: null
+      };
+
+      function applyDragFrame() {
+        drag.rafId = null;
+        if (!drag.active) return;
+
+        const rot = drag.dx * 0.048;
+        const dragScale = 1 + Math.min(Math.abs(drag.dx) / 140, 1) * 0.055;
+        activeCard.style.transform = `translate3d(${drag.dx}px, ${drag.dy * 0.3}px, 0) rotate(${rot}deg) scale(${dragScale})`;
+
+        const progress = Math.min(Math.abs(drag.dx) / 115, 1);
+
+        // Smoothly lift and scale the next card peeking underneath
+        const hasNext = (state.sessionQueue.length - state.sessionIndex) > 1;
+        if (hasNext) {
+          const gScale = 0.925 + progress * 0.075;
+          const gY = 14 - progress * 14;
+          ghostCard.style.transform = `translate3d(0, ${gY}px, 0) scale(${gScale})`;
+          const textReveal = Math.min(Math.max((Math.abs(drag.dx) - 8) / 70, 0), 1);
+          ghostCardText.style.opacity = String(textReveal);
+        }
+
+        if (drag.dx > 8) {
+          setCardTint('green', progress);
+          document.documentElement.style.setProperty('--green-glow', String(0.72 + progress * 0.26));
+          document.documentElement.style.setProperty('--red-glow', String(0.72 - progress * 0.38));
+          if (glowRight) glowRight.style.transform = `scale(${1 + progress * 0.14})`;
+          if (glowLeft) glowLeft.style.transform = `scale(${1 - progress * 0.08})`;
+        } else if (drag.dx < -8) {
+          setCardTint('red', progress);
+          document.documentElement.style.setProperty('--red-glow', String(0.72 + progress * 0.26));
+          document.documentElement.style.setProperty('--green-glow', String(0.72 - progress * 0.38));
+          if (glowLeft) glowLeft.style.transform = `scale(${1 + progress * 0.14})`;
+          if (glowRight) glowRight.style.transform = `scale(${1 - progress * 0.08})`;
+        } else {
+          setCardTint('none', 0);
+          resetGlows();
+        }
+      }
+
+      activeCard.addEventListener('pointerdown', (e) => {
+        if (state.isAnimating) return;
+        drag.active = true;
+        drag.startX = e.clientX;
+        drag.startY = e.clientY;
+        drag.lastX = e.clientX;
+        drag.lastTime = performance.now();
+        drag.velocityX = 0;
+        drag.dx = 0;
+        drag.dy = 0;
+        drag.moved = false;
+        activeCard.classList.remove('animating', 'spring-back', 'promoting');
+        activeCard.classList.add('dragging');
+        ghostCard.classList.add('dragging-sync');
+        if (activeCard.setPointerCapture) {
+          try { activeCard.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      activeCard.addEventListener('pointermove', (e) => {
+        if (!drag.active) return;
+        const now = performance.now();
+        const dt = Math.max(now - drag.lastTime, 1);
+        drag.velocityX = (e.clientX - drag.lastX) / dt;
+        drag.lastX = e.clientX;
+        drag.lastTime = now;
+
+        drag.dx = e.clientX - drag.startX;
+        drag.dy = e.clientY - drag.startY;
+        if (Math.abs(drag.dx) > 6 || Math.abs(drag.dy) > 6) {
+          drag.moved = true;
+        }
+        if (!drag.rafId) {
+          drag.rafId = requestAnimationFrame(applyDragFrame);
+        }
+      });
+
+      function endDrag() {
+        if (!drag.active) return;
+        drag.active = false;
+        if (drag.rafId) {
+          cancelAnimationFrame(drag.rafId);
+          drag.rafId = null;
+        }
+        activeCard.classList.remove('dragging');
+        ghostCard.classList.remove('dragging-sync');
+
+        if (!drag.moved) {
+          activeCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          flipCard();
+          return;
+        }
+
+        const threshold = Math.min(window.innerWidth * 0.22, 100);
+        const fastRight = drag.velocityX > 0.55 && drag.dx > 28;
+        const fastLeft = drag.velocityX < -0.55 && drag.dx < -28;
+
+        if (drag.dx > threshold || fastRight) {
+          answerCard('right');
+        } else if (drag.dx < -threshold || fastLeft) {
+          answerCard('left');
+        } else {
+          activeCard.classList.add('spring-back');
+          activeCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          if ((state.sessionQueue.length - state.sessionIndex) > 1) {
+            ghostCard.style.transform = 'translate3d(0, 14px, 0) scale(0.925)';
+            ghostCardText.style.opacity = '0';
+          }
+          setCardTint('none', 0);
+          resetGlows();
+        }
+      }
+
+      activeCard.addEventListener('pointerup', endDrag);
+      activeCard.addEventListener('pointercancel', endDrag);
+
+      // Keyboard shortcuts on study screen
+      document.addEventListener('keydown', (e) => {
+        if (pasteModal.classList.contains('flex')) return;
+        if (state.screen !== 'study') return;
+        if (studyDoneWrap && !studyDoneWrap.classList.contains('hidden')) return;
+
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          answerCard('right');
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          answerCard('left');
+        } else if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          flipCard();
+        }
+      });
+
+      // Home bindings
+      document.getElementById('homeUploadBtn').addEventListener('click', () => goToScreen('upload'));
+      document.getElementById('homePlayBtn').addEventListener('click', () => startSession(state.deck));
+
+
+      // Upload bindings
+      document.getElementById('uploadBackBtn').addEventListener('click', () => goToScreen('home'));
+      document.getElementById('uploadStartBtn').addEventListener('click', () => startSession(state.deck));
+      document.getElementById('uploadPillBtn').addEventListener('click', () => fileInput.click());
+
+      previewEmpty.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleFile(f);
+        fileInput.value = '';
+      });
+
+      // Drag and drop onto preview box
+      ['dragenter', 'dragover'].forEach(evtName => {
+        previewBox.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          previewBox.classList.add('drag-over');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        previewBox.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          previewBox.classList.remove('drag-over');
+        });
+      });
+
+      previewBox.addEventListener('drop', (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFile(f);
+      });
+
+      document.getElementById('clearDeckBtn').addEventListener('click', () => {
+        state.deck = [];
+        state.fileName = '';
+        saveDeck();
+        renderPreview();
+        updateHomeBadge();
+        showToast('Siyahı təmizləndi.');
+      });
+
+      document.getElementById('loadSampleBtn').addEventListener('click', () => {
+        state.deck = [...SAMPLE_CARDS];
+        state.fileName = 'Nümunə siyahı';
+        saveDeck();
+        renderPreview();
+        updateHomeBadge();
+        showToast('Nümunə sözlər əlavə olundu.');
+      });
+
+      document.getElementById('downloadSampleBtn').addEventListener('click', () => {
+        const content = state.deck.map(c => `${c.en} - ${c.tr}`).join('\n');
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ingilisce_sozler.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      // Paste modal
+      function closeModal() {
+        pasteModal.classList.add('hidden');
+        pasteModal.classList.remove('flex');
+      }
+
+      document.getElementById('openPasteBtn').addEventListener('click', () => {
+        pasteTextarea.value = state.deck.length
+          ? state.deck.map(c => `${c.en} - ${c.tr}`).join('\n')
+          : 'abandon - tərk etmək\nresilient - dayanıqlı\nThe sky is blue. - Göy üzü mavidir.';
+        pasteModal.classList.remove('hidden');
+        pasteModal.classList.add('flex');
+        setTimeout(() => pasteTextarea.focus(), 60);
+      });
+
+      document.getElementById('closePasteModal').addEventListener('click', closeModal);
+      document.getElementById('cancelPasteBtn').addEventListener('click', closeModal);
+      pasteModal.addEventListener('click', (e) => {
+        if (e.target === pasteModal) closeModal();
+      });
+
+      document.getElementById('savePasteBtn').addEventListener('click', () => {
+        const parsed = parseTextToCards(pasteTextarea.value);
+        if (!parsed.length) {
+          showToast('Ən azı bir sətir yazın.');
+          return;
+        }
+        state.deck = parsed;
+        state.fileName = 'Əllə daxil edilmiş';
+        saveDeck();
+        renderPreview();
+        updateHomeBadge();
+        closeModal();
+        showToast(`${parsed.length} kart əlavə edildi!`);
+      });
+
+      // Study bindings
+      document.getElementById('speakBtn').addEventListener('click', speakCurrent);
+
+      document.getElementById('btnDont').addEventListener('click', () => answerCard('left'));
+      document.getElementById('btnFlip').addEventListener('click', flipCard);
+      document.getElementById('btnKnow').addEventListener('click', () => answerCard('right'));
+
+      retryMissedBtn.addEventListener('click', () => {
+        if (state.missed.length > 0) {
+          startSession(state.missed);
+        }
+      });
+
+      document.getElementById('restartAllBtn').addEventListener('click', () => startSession(state.deck));
+      document.getElementById('doneUploadBtn').addEventListener('click', () => goToScreen('upload'));
+
+      // Settings & Mode bindings
+      document.getElementById('homeSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('doneSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('doneHomeBtn').addEventListener('click', () => goToScreen('home'));
+      document.getElementById('closeSettingsModal').addEventListener('click', closeSettingsModal);
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+
+      document.querySelectorAll('[data-order]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.orderMode = btn.dataset.order;
+          saveSettings();
+          syncSettingsChips();
+        });
+      });
+
+      document.querySelectorAll('[data-dir]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.direction = btn.dataset.dir;
+          saveSettings();
+          syncSettingsChips();
+        });
+      });
+
+      document.querySelectorAll('[data-timer]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.challengeSeconds = Number(btn.dataset.timer);
+          saveSettings();
+          syncSettingsChips();
+        });
+      });
+
+      document.getElementById('applySettingsStartBtn').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+        startSession(state.deck);
+      });
+
+      // Splash dismiss bindings
+      splashIntro.addEventListener('click', dismissSplash);
+      splashIntro.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') dismissSplash();
+      });
+
+      // Android Fullscreen API helpers (sandbox-safe)
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const fsIconEnter = document.getElementById('fsIconEnter');
+      const fsIconExit = document.getElementById('fsIconExit');
+
+      function updateFullscreenIcon() {
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (fsIconEnter && fsIconExit) {
+          fsIconEnter.classList.toggle('hidden', isFs);
+          fsIconExit.classList.toggle('hidden', !isFs);
+        }
+      }
+
+      function enterFullscreenSafe() {
+        try {
+          if (document.fullscreenElement || document.webkitFullscreenElement) return;
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            const p = el.requestFullscreen({ navigationUI: 'hide' });
+            if (p && p.catch) p.catch(() => {});
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
+        } catch (e) {}
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            if (document.exitFullscreen) {
+              const p = document.exitFullscreen();
+              if (p && p.catch) p.catch(() => {});
+            } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            }
+          } else {
+            enterFullscreenSafe();
+          }
+        } catch (e) {}
+      }
+
+      if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+      }
+      document.addEventListener('fullscreenchange', updateFullscreenIcon);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+
+      // Gently try fullscreen when user interacts on splash
+      splashIntro.addEventListener('click', () => {
+        enterFullscreenSafe();
+      });
+
+      // Init
+      loadDeck();
+      loadSettings();
+      syncSettingsChips();
+      updateHomeBadge();
+      launchSplashHearts();
+      splashTimer = setTimeout(dismissSplash, 3600);
+    })();
+  </script>
+</body>
+</html>
