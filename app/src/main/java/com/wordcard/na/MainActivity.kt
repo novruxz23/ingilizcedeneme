@@ -29,8 +29,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -1024,21 +1025,36 @@ private fun StudyScreen(
             val backText = if (direction == DirectionMode.AZ_EN) current.en else current.tr
             val nextFront = nextCard?.let { if (direction == DirectionMode.AZ_EN) it.tr else it.en }
 
-            val offsetX = remember(currentIndex) { Animatable(0f) }
-            val offsetY = remember(currentIndex) { Animatable(0f) }
+            var dragX by remember(currentIndex) { mutableFloatStateOf(0f) }
+            var dragY by remember(currentIndex) { mutableFloatStateOf(0f) }
+            var isDragging by remember(currentIndex) { mutableStateOf(false) }
+            var isThrowing by remember(currentIndex) { mutableStateOf(false) }
+            val animatedX by animateFloatAsState(
+                targetValue = dragX,
+                animationSpec = if (isDragging) tween(0) else spring(stiffness = Spring.StiffnessHigh, dampingRatio = 0.85f),
+                label = "cardX"
+            )
+            val animatedY by animateFloatAsState(
+                targetValue = dragY,
+                animationSpec = if (isDragging) tween(0) else spring(stiffness = Spring.StiffnessHigh, dampingRatio = 0.85f),
+                label = "cardY"
+            )
             var isFlipped by remember(currentIndex) { mutableStateOf(false) }
             val flipAngle by animateFloatAsState(
                 targetValue = if (isFlipped) 180f else 0f,
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = 0.78f),
+                animationSpec = tween(200, easing = FastOutSlowInEasing),
                 label = "flip"
             )
             val density = LocalDensity.current.density
 
             fun throwCard(isKnow: Boolean) {
+                if (isThrowing) return
+                isThrowing = true
+                isDragging = false
                 pillState = if (isKnow) 1 else -1
+                dragX = if (isKnow) 1150f else -1150f
                 scope.launch {
-                    val targetX = if (isKnow) 1200f else -1200f
-                    offsetX.animateTo(targetX, animationSpec = tween(220, easing = FastOutSlowInEasing))
+                    delay(120)
                     onAnswer(current, isKnow)
                 }
             }
@@ -1052,7 +1068,7 @@ private fun StudyScreen(
                     modifier = Modifier.size(width = 320.dp, height = 430.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    val dragProgress = (abs(offsetX.value) / 260f).coerceIn(0f, 1f)
+                    val dragProgress = (abs(animatedX) / 240f).coerceIn(0f, 1f)
 
                     // Next card underneath — completely hidden at rest (opaque front), smoothly revealed while dragging!
                     if (nextFront != null) {
@@ -1082,8 +1098,8 @@ private fun StudyScreen(
                     }
 
                     // Active swipeable + flippable card
-                    val isSwipingRight = offsetX.value > 12f
-                    val isSwipingLeft = offsetX.value < -12f
+                    val isSwipingRight = animatedX > 12f
+                    val isSwipingLeft = animatedX < -12f
                     val cardTint = when {
                         isSwipingRight -> EmeraldGlow.copy(alpha = dragProgress * 0.28f)
                         isSwipingLeft -> RoseGlow.copy(alpha = dragProgress * 0.28f)
@@ -1101,9 +1117,9 @@ private fun StudyScreen(
                             .fillMaxSize()
                             .graphicsLayer {
                                 val grow = 1f + dragProgress * 0.055f
-                                translationX = offsetX.value
-                                translationY = offsetY.value * 0.3f
-                                rotationZ = offsetX.value * 0.032f
+                                translationX = animatedX
+                                translationY = animatedY * 0.28f
+                                rotationZ = animatedX * 0.032f
                                 rotationY = flipAngle
                                 scaleX = grow
                                 scaleY = grow
@@ -1124,33 +1140,51 @@ private fun StudyScreen(
                             )
                             .border(2.dp, cardBorder, RoundedCornerShape(36.dp))
                             .pointerInput(currentIndex) {
-                                detectTapGestures { isFlipped = !isFlipped }
-                            }
-                            .pointerInput(currentIndex) {
-                                detectDragGestures(
-                                    onDragEnd = {
-                                        when {
-                                            offsetX.value > 220f -> throwCard(true)
-                                            offsetX.value < -220f -> throwCard(false)
-                                            else -> {
-                                                scope.launch {
-                                                    offsetX.animateTo(0f, spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMedium))
-                                                }
-                                                scope.launch {
-                                                    offsetY.animateTo(0f, spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMedium))
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    val startPos = down.position
+                                    var moved = false
+                                    var lastX = startPos.x
+                                    var lastTime = System.currentTimeMillis()
+                                    var velX = 0f
+                                    isDragging = true
+
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                        if (!change.pressed) {
+                                            isDragging = false
+                                            if (!moved) {
+                                                isFlipped = !isFlipped
+                                            } else {
+                                                val fastRight = velX > 0.65f && dragX > 35f
+                                                val fastLeft = velX < -0.65f && dragX < -35f
+                                                when {
+                                                    dragX > 170f || fastRight -> throwCard(true)
+                                                    dragX < -170f || fastLeft -> throwCard(false)
+                                                    else -> {
+                                                        dragX = 0f
+                                                        dragY = 0f
+                                                    }
                                                 }
                                             }
+                                            break
                                         }
-                                    },
-                                    onDragCancel = {
-                                        scope.launch { offsetX.animateTo(0f, spring()) }
-                                        scope.launch { offsetY.animateTo(0f, spring()) }
-                                    }
-                                ) { change, dragAmount ->
-                                    change.consume()
-                                    scope.launch {
-                                        offsetX.snapTo(offsetX.value + dragAmount.x)
-                                        offsetY.snapTo(offsetY.value + dragAmount.y)
+                                        val dx = change.position.x - startPos.x
+                                        val dy = change.position.y - startPos.y
+                                        if (!moved && (abs(dx) > 10f || abs(dy) > 10f)) {
+                                            moved = true
+                                        }
+                                        if (moved) {
+                                            val now = System.currentTimeMillis()
+                                            val dt = (now - lastTime).coerceAtLeast(1L)
+                                            velX = (change.position.x - lastX) / dt
+                                            lastX = change.position.x
+                                            lastTime = now
+                                            dragX = dx
+                                            dragY = dy
+                                            change.consume()
+                                        }
                                     }
                                 }
                             },
