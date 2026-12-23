@@ -1,11 +1,9 @@
-# WordCard (N♥A) — Android APK (GitHub Actions)
+# WordCard (N♥A) — Native Android (Kotlin + Jetpack Compose)
 
-Bu proje, `WordCard` uygulamasını **GitHub Actions** üzerinden otomatik olarak Android `.apk` dosyasına derlemek için hazırlandı.
+Bu proje **HTML / WebView kullanmadan**, doğrudan saf **Kotlin + Jetpack Compose** ile yazılmış gerçek bir Android uygulamasıdır (60/120fps native akıcılık).
 
-## Nasıl APK Alınır? (3 Adım)
+## GitHub Actions ile APK Alma
 
-1. GitHub'da yeni bir depo (repository) oluşturun ve bu klasördeki **tüm dosyaları** (`.github/workflows/android-build.yml` dahil!) depoya yükleyin.
-2. GitHub'da **Actions** sekmesine girin. `Build Android APK` iş akışı otomatik olarak başlar (başlamazsa **Run workflow** butonuna basın).
-3. Derleme bittiğinde (~2-4 dakika) en alttaki **Artifacts** bölümünden **`WordCard-debug-apk`** dosyasını indirin, zip'ten çıkarıp telefonunuza `app-debug.apk` olarak kurun.
-
-> **Not:** Web arayüzünü güncellemek istediğinizde sadece `www/index.html` dosyasını değiştirip GitHub'a göndermeniz yeterli; yeni APK otomatik derlenir.
+1. Yeni bir GitHub reposu açıp bu klasördeki **tüm dosyaları** (`.github/workflows/android-build.yml` dahil) yükleyin.
+2. **Actions** sekmesinde `Build Native Android APK` otomatik başlar (başlamazsa **Run workflow** deyin).
+3. Derleme bittiğinde **Artifacts** kısmından **`WordCard-Native-APK`** zip'ini indirip `app-debug.apk` dosyasını telefonunuza kurun.
